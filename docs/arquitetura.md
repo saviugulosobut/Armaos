@@ -21,7 +21,15 @@ useTracking gerencia a ativação explícita. services/camera prepara vídeo e c
 
 O worker devolve coordenadas normalizadas de uma mão. features/gestures usa a distância entre polegar e indicador relativa à largura da palma, compensando a proporção do vídeo. Exige abertura prévia, 90 ms abaixo do limiar e margem de 0,16 para soltar. services/input suaviza movimento, evita clique após arraste e cancela a operação ao perder a mão. Um ponteiro manual suspende o virtual.
 
-Modelos distribuídos em public/detector e public/landmark: Google MediaPipe [detector Lite v1](https://tfhub.dev/mediapipe/tfjs-model/handpose_3d/detector/lite/1) e [landmarks Lite v1](https://tfhub.dev/mediapipe/tfjs-model/handpose_3d/landmark/lite/1). Conserve os pares de manifesto e pesos. Ao atualizar o detector, confira o caminho do módulo tfjs no worker e em vite.config.ts, além de testar a detecção no build.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:73be0bd56e98a7e83d47eeecd40511bc262cf402510f08ad327aa9688a51b2b8 -->
+
+O package.json fixa um override de rimraf para o pacote hand-pose-detection. Na versão 2.0.1, rimraf é usado no script de build do próprio pacote, não no detector distribuído. O override evita a cadeia vulnerável de glob; ao atualizar o pacote, reavalie a necessidade e a compatibilidade antes de removê-lo ou alterá-lo.
+
+Modelos distribuídos em public/detector e public/landmark:
+
+<!-- /coderabbit-ai-generated:v1 --> Google MediaPipe [detector Lite v1](https://tfhub.dev/mediapipe/tfjs-model/handpose_3d/detector/lite/1) e [landmarks Lite v1](https://tfhub.dev/mediapipe/tfjs-model/handpose_3d/landmark/lite/1). Conserve os pares de manifesto e pesos. Ao atualizar o detector, confira o caminho do módulo tfjs no worker e em vite.config.ts, além de testar a detecção no build.
 
 ## Dados e aplicativos
 

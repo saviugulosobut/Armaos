@@ -28,5 +28,10 @@
     "prettier": "^3",
     "typescript": "~5.9.3",
     "vite": "^7"
+  },
+  "overrides": {
+    "@tensorflow-models/hand-pose-detection": {
+      "rimraf": "6.1.5"
+    }
   }
 }
