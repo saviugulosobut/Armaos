@@ -34,7 +34,13 @@ O build verifica os tipos e gera **dist/**. Publique o conteúdo completo dessa 
 Arraste pelo título e redimensione pelo canto inferior direito. A alça também recebe foco pelo teclado: use as setas para alterar o tamanho e Shift com as setas para passos maiores. Em celulares, restaure primeiro a janela maximizada.
 
 <!-- /coderabbit-ai-generated:v1 -->
-- **Notas:** o seletor usa a primeira linha como título. Use + para criar e a lixeira para apagar. As alterações são locais e automáticas. Se o navegador recusar a gravação, copie o conteúdo antes de sair.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:abd7d8d9bbb0f2d298fa6ff184987fbfcc388d7c19d1d374b602ab540f2519d7 -->
+
+- **Notas:** o seletor usa a primeira linha como título. Use + para criar e a lixeira para apagar. Importe um arquivo de texto de até 1 MB como nova nota ou exporte a nota atual em UTF-8. As alterações são locais e automáticas. Se o navegador recusar a gravação, exporte ou copie o conteúdo antes de sair.
+
+<!-- /coderabbit-ai-generated:v1 -->
 <!-- coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated-section:v1:8c0fbfb580facffae4290bff68f2c57cae263bbc323024a8e5c7827d2ec830a7 -->

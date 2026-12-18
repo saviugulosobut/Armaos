@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Download, Upload } from "lucide-react";
 import { read, save } from "../services/state";
 const schema = z
   .object({
@@ -18,10 +18,48 @@ export default function Notes({ notify }: { notify: (s: string) => void }) {
     ),
   );
   const [ok, status] = useState(true);
+  const current = useRef({ pages, index });
+  const input = useRef<HTMLInputElement>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   function update(next: string[], i: number) {
     const model = { pages: next, index: i };
+    current.current = model;
     set(model);
     status(save("notas", model, notify));
+  }
+  function exportNote() {
+    try {
+      const url = URL.createObjectURL(
+        new Blob([pages[index]], { type: "text/plain;charset=utf-8" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `nota-${index + 1}.txt`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      notify("Não foi possível exportar a nota.");
+    }
+  }
+  async function importNote(file: File) {
+    if (file.size > 1024 * 1024) {
+      notify("A nota deve ter no máximo 1 MB.");
+      return;
+    }
+    try {
+      const text = await file.text();
+      if (!mounted.current) return;
+      const next = [...current.current.pages, text];
+      update(next, next.length - 1);
+    } catch {
+      if (mounted.current) notify("Não foi possível importar a nota.");
+    }
   }
   function remove() {
     if (!confirm("Excluir esta nota?")) return;
@@ -48,6 +86,23 @@ export default function Notes({ notify }: { notify: (s: string) => void }) {
           onClick={() => update([...pages, ""], pages.length)}
         >
           <Plus />
+        </button>
+        <input
+          ref={input}
+          type="file"
+          accept=".txt,text/plain"
+          hidden
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) void importNote(file);
+          }}
+        />
+        <button title="Importar nota" onClick={() => input.current?.click()}>
+          <Upload />
+        </button>
+        <button title="Exportar nota" onClick={exportNote}>
+          <Download />
         </button>
         <button title="Excluir nota" onClick={remove}>
           <Trash2 />

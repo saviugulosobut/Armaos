@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 
 test("windows, notes and imported files survive a reload", async ({ page }) => {
   await page.goto("/");
@@ -84,6 +85,37 @@ test("windows, notes and imported files survive a reload", async ({ page }) => {
     .getByTitle("Excluir")
     .click();
   await expect(page.getByText("renomeado.txt", { exact: true })).toHaveCount(0);
+});
+
+test("notes can be exported and imported as text", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('footer [title="Notas"]').click();
+  const notes = page.getByRole("region", { name: "Notas" });
+  const text = notes.getByRole("textbox", { name: "Nota" });
+  await text.fill("Texto original com acentos: café");
+  const download = page.waitForEvent("download");
+  await notes.getByTitle("Exportar nota").click();
+  const exported = await download;
+  expect(exported.suggestedFilename()).toBe("nota-1.txt");
+  expect(await readFile((await exported.path())!, "utf8")).toBe(
+    "Texto original com acentos: café",
+  );
+  await notes
+    .locator('input[type="file"]')
+    .setInputFiles({
+      name: "importada.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("Outra nota: ação"),
+    });
+  await expect(text).toHaveValue("Outra nota: ação");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Nota" })).toHaveValue(
+    "Outra nota: ação",
+  );
+  await page.getByLabel("Notas salvas").selectOption("0");
+  await expect(page.getByRole("textbox", { name: "Nota" })).toHaveValue(
+    "Texto original com acentos: café",
+  );
 });
 
 test("invalid stored values remain intact until the user discards them", async ({
