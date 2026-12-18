@@ -1,11 +1,17 @@
 import { useEffect, useState, type ReactNode } from "react";
-import type { Pref } from "../services/state";
+import {
+  discardProtectedStorage,
+  exportProtectedStorage,
+  protectedStorageKeys,
+  type Pref,
+} from "../services/state";
 export type Controls = {
   p: Pref;
   set: (patch: Partial<Pref>) => void;
   status: string;
   toggle: () => void;
   calibrate: () => void;
+  notify: (message: string) => void;
 };
 export function Tracking({ p, set, status, toggle, calibrate }: Controls) {
   return (
@@ -58,6 +64,45 @@ export function Tracking({ p, set, status, toggle, calibrate }: Controls) {
   );
 }
 export function Settings(c: Controls) {
+  const [recoveryVersion, setRecoveryVersion] = useState(0);
+  void recoveryVersion;
+  const protectedKeys = protectedStorageKeys();
+  function exportData() {
+    try {
+      const blob = new Blob(
+        [JSON.stringify(exportProtectedStorage(), null, 2)],
+        {
+          type: "application/json",
+        },
+      );
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "workspace-ar-dados-protegidos.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      c.notify("Não foi possível exportar os dados protegidos.");
+    }
+  }
+  function discardData() {
+    if (
+      !confirm(
+        "Descartar os dados protegidos? Exporte uma cópia antes se precisar recuperá-los.",
+      )
+    )
+      return;
+    try {
+      discardProtectedStorage();
+      setRecoveryVersion((version) => version + 1);
+      c.notify(
+        "Dados protegidos descartados. As próximas alterações poderão ser salvas.",
+      );
+    } catch {
+      setRecoveryVersion((version) => version + 1);
+      c.notify("Não foi possível descartar todos os dados protegidos.");
+    }
+  }
   const choice = (
     key: "theme" | "wall" | "quality",
     label: string,
@@ -83,6 +128,17 @@ export function Settings(c: Controls) {
       {choice("quality", "Qualidade", ["Econômico", "Equilibrado", "Alto"])}
       <h3>Controle por gestos</h3>
       <Tracking {...c} />
+      {protectedKeys.length > 0 && (
+        <section aria-label="Recuperação de dados">
+          <h3>Recuperação de dados</h3>
+          <p>
+            Não foi possível ler: {protectedKeys.join(", ")}. Esses dados
+            permanecem preservados e o salvamento desses itens está suspenso.
+          </p>
+          <button onClick={exportData}>Exportar dados protegidos</button>
+          <button onClick={discardData}>Descartar dados protegidos</button>
+        </section>
+      )}
     </div>
   );
 }

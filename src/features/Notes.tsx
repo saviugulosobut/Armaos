@@ -13,7 +13,7 @@ export default function Notes({ notify }: { notify: (s: string) => void }) {
     read(
       "notas",
       schema,
-      { pages: [read("nota", z.string(), "", notify)], index: 0 },
+      () => ({ pages: [read("nota", z.string(), "", notify)], index: 0 }),
       notify,
     ),
   );

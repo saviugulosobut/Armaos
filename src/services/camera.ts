@@ -13,7 +13,9 @@ export function camera(
     id = 0,
     last = -Infinity,
     stamp = -1,
-    pausedUntil = 0;
+    pausedUntil = 0,
+    lastResult = 0,
+    stale = false;
   const input = pointer(cursor);
   const manualPointers = new Set<number>();
   function manual(e: PointerEvent) {
@@ -23,6 +25,12 @@ export function camera(
     pausedUntil = performance.now() + 1100;
     input.reset();
   }
+  function blur() {
+    manualPointers.clear();
+    pausedUntil = performance.now() + 1100;
+    input.reset();
+    ratio(undefined);
+  }
   function stop() {
     stopped = true;
     cancelAnimationFrame(id);
@@ -30,6 +38,7 @@ export function camera(
     window.removeEventListener("pointerdown", manual, true);
     window.removeEventListener("pointerup", manual, true);
     window.removeEventListener("pointercancel", manual, true);
+    window.removeEventListener("blur", blur);
     stream?.getTracks().forEach((t) => t.stop());
     video.srcObject = null;
     worker?.terminate();
@@ -47,6 +56,12 @@ export function camera(
   function tick(now: number) {
     if (stopped || !worker || !ctx) return;
     const p = prefs();
+    if (lastResult && !stale && now - lastResult > 1500) {
+      input.reset();
+      ratio(undefined);
+      status("Processando…");
+      stale = true;
+    }
     const interval = { Econômico: 100, Equilibrado: 55, Alto: 33 }[p.quality];
     if (
       !manualPointers.size &&
@@ -116,6 +131,14 @@ export function camera(
       busy = false;
       const now = performance.now();
       if (manualPointers.size || data.ready || now < pausedUntil) return;
+      if (now - last > 1500) {
+        input.reset();
+        ratio(undefined);
+        status("Processando…");
+        return;
+      }
+      lastResult = now;
+      stale = false;
       ratio(
         input.frame(data.points, canvas.width / canvas.height, prefs(), now),
       );
@@ -127,6 +150,7 @@ export function camera(
     window.addEventListener("pointerdown", manual, true);
     window.addEventListener("pointerup", manual, true);
     window.addEventListener("pointercancel", manual, true);
+    window.addEventListener("blur", blur);
     id = requestAnimationFrame(tick);
   }
   void begin().catch(error);

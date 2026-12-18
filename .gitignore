@@ -4,3 +4,5 @@ public/wasm/
 .env*
 *.log
 .DS_Store
+playwright-report/
+test-results/

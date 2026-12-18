@@ -33,25 +33,63 @@ export type Pref = z.infer<typeof preferences>;
 export const session = z
   .array(windowSchema)
   .refine((list) => new Set(list.map((w) => w.id)).size === list.length);
+const protectedKeys = new Set<string>();
+
+// A failed read must never turn an automatic save into data loss.
+export function protectedStorageKeys() {
+  return [...protectedKeys];
+}
+
+export function exportProtectedStorage() {
+  return Object.fromEntries(
+    protectedStorageKeys().map((key) => [
+      key,
+      localStorage.getItem("ar:1:" + key),
+    ]),
+  );
+}
+
+export function discardProtectedStorage() {
+  for (const key of protectedKeys) {
+    localStorage.removeItem("ar:1:" + key);
+    protectedKeys.delete(key);
+  }
+}
+
 export function read<T>(
   key: string,
   schema: z.ZodType<T>,
-  fallback: T,
+  fallback: T | (() => T),
   error: (msg: string) => void,
 ) {
   try {
     const raw = localStorage.getItem("ar:1:" + key);
     if (raw !== null) return schema.parse(JSON.parse(raw));
   } catch {
-    queueMicrotask(() => error("Falha ao recuperar " + key));
+    protectedKeys.add(key);
+    queueMicrotask(() =>
+      error(
+        "Falha ao recuperar " +
+          key +
+          ". Os dados foram protegidos; veja Ajustes.",
+      ),
+    );
   }
-  return fallback;
+  return typeof fallback === "function" ? (fallback as () => T)() : fallback;
 }
 export function save(
   key: string,
   value: unknown,
   error: (msg: string) => void,
 ) {
+  if (protectedKeys.has(key)) {
+    error(
+      "Dados de " +
+        key +
+        " protegidos. Exporte ou descarte em Ajustes antes de salvar.",
+    );
+    return false;
+  }
   try {
     localStorage.setItem("ar:1:" + key, JSON.stringify(value));
     return true;

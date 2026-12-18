@@ -2,7 +2,13 @@
 
 # Contribuir
 
-Use Node 24 e npm ci. Faça mudanças em uma branch, mantenha o lockfile e não versione dist nem public/wasm. Preserve os pesos dos modelos ao formatar. Antes de enviar, rode npm test e npm run build. A automação em .github/workflows/ci.yml repete esses passos em push e pull request.
+Use Node 24 e npm ci. Faça mudanças em uma branch, mantenha o lockfile e não versione dist nem public/wasm. Preserve os pesos dos modelos ao formatar. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:95526e2132508ec3869716d95cde52b32c0e124c9544b86416868efe93b73022 -->
+
+Antes de enviar, rode npm test e npm run build. Para os testes de integração, instale o Chromium do Playwright com npx playwright install chromium e rode npm run test:e2e após o build. A automação em .github/workflows/ci.yml executa essas verificações em push e pull request.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 <!-- coderabbit-ai-generated:v1 -->
 

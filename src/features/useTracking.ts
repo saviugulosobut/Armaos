@@ -16,7 +16,7 @@ export function useTracking(
     cursor = useRef<HTMLDivElement>(null);
   const [on, power] = useState(false),
     [status, state] = useState("Desligada");
-  const ratio = useRef<number | undefined>(undefined),
+  const ratio = useRef<{ value: number; time: number } | undefined>(undefined),
     prefs = useRef(p);
   useEffect(() => {
     prefs.current = p;
@@ -37,7 +37,9 @@ export function useTracking(
         notify("Câmera: " + msg);
         power(false);
       },
-      (v) => (ratio.current = v),
+      (v) =>
+        (ratio.current =
+          v === undefined ? undefined : { value: v, time: performance.now() }),
     );
     function hide() {
       if (document.hidden) {
@@ -54,15 +56,21 @@ export function useTracking(
   const controls = {
     p,
     status,
+    notify,
     set: (patch: Partial<Pref>) => change((old) => ({ ...old, ...patch })),
     toggle: () => power(!on),
     calibrate: () => {
-      const value = ratio.current;
-      if (!on || value === undefined || value > 0.48) {
+      const sample = ratio.current;
+      if (
+        !on ||
+        !sample ||
+        performance.now() - sample.time > 2000 ||
+        sample.value > 0.48
+      ) {
         notify("Mostre a mão com os dedos unidos");
         return;
       }
-      change({ ...p, pinch: Math.max(0.12, value + 0.12) });
+      change((old) => ({ ...old, pinch: Math.max(0.12, sample.value + 0.12) }));
       notify("Pinça calibrada");
     },
   };

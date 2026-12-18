@@ -1,0 +1,102 @@
+import { test, expect } from "@playwright/test";
+
+test("windows, notes and imported files survive a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('footer [title="Notas"]').click();
+  const notes = page.getByRole("region", { name: "Notas" });
+  await notes.getByRole("textbox", { name: "Nota" }).fill("Nota persistente");
+
+  const initial = (await notes.boundingBox())!;
+  const title = (await notes.locator("header").boundingBox())!;
+  await page.mouse.move(title.x + 130, title.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(title.x + 70, title.y + 30, { steps: 5 });
+  await page.mouse.up();
+  expect((await notes.boundingBox())!.x).toBeLessThan(initial.x - 20);
+
+  const handle = (await notes.locator(".resize").boundingBox())!;
+  const beforeResize = (await notes.boundingBox())!;
+  await page.mouse.move(handle.x + 10, handle.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 50, handle.y + 30, { steps: 5 });
+  await page.mouse.up();
+  expect((await notes.boundingBox())!.width).toBeGreaterThan(
+    beforeResize.width,
+  );
+
+  await notes.getByTitle("Maximizar").click();
+  await expect(notes.getByTitle("Restaurar")).toBeVisible();
+  await notes.getByTitle("Restaurar").click();
+  await notes.getByTitle("Minimizar").click();
+  await expect(notes).toBeHidden();
+  await page.locator('footer [title="Notas"]').click();
+  await expect(notes).toBeVisible();
+
+  await page.locator('footer [title="Arquivos"]').click();
+  const files = page.getByRole("region", { name: "Arquivos" });
+  await files.locator('input[type="file"]').setInputFiles({
+    name: "documento.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("conteúdo"),
+  });
+  await expect(files.getByText("documento.txt")).toBeVisible();
+  await page.waitForTimeout(250); // The session is persisted after the drag debounce.
+  await page.reload();
+  await expect(
+    page
+      .getByRole("region", { name: "Notas" })
+      .getByRole("textbox", { name: "Nota" }),
+  ).toHaveValue("Nota persistente");
+  await expect(
+    page.getByRole("region", { name: "Arquivos" }).getByText("documento.txt"),
+  ).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await page
+    .getByRole("region", { name: "Arquivos" })
+    .getByTitle("Excluir")
+    .click();
+  await expect(page.getByText("documento.txt", { exact: true })).toHaveCount(0);
+});
+
+test("invalid stored values remain intact until the user discards them", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "yes");
+    for (const key of ["notas", "janelas", "preferências"])
+      localStorage.setItem("ar:1:" + key, "{invalid");
+  });
+  await page.goto("/");
+  await page.locator('footer [title="Notas"]').click();
+  await page.getByRole("textbox", { name: "Nota" }).fill("Rascunho");
+  await page.locator('nav [title="Ajustes"]').click();
+  const recovery = page.getByRole("region", { name: "Recuperação de dados" });
+  await expect(recovery).toContainText("notas");
+  await expect(recovery).toContainText("janelas");
+  await expect(recovery).toContainText("preferências");
+  const before = await page.evaluate(() =>
+    ["notas", "janelas", "preferências"].map((key) =>
+      localStorage.getItem("ar:1:" + key),
+    ),
+  );
+  expect(before).toEqual(["{invalid", "{invalid", "{invalid"]);
+  const download = page.waitForEvent("download");
+  await recovery
+    .getByRole("button", { name: "Exportar dados protegidos" })
+    .click();
+  expect((await download).suggestedFilename()).toBe(
+    "workspace-ar-dados-protegidos.json",
+  );
+  page.once("dialog", (dialog) => dialog.accept());
+  await recovery
+    .getByRole("button", { name: "Descartar dados protegidos" })
+    .click();
+  await expect(recovery).toHaveCount(0);
+  await page.locator('footer [title="Notas"]').click();
+  await page.getByRole("textbox", { name: "Nota" }).fill("Nova nota");
+  await page.reload();
+  await expect(page.getByRole("textbox", { name: "Nota" })).toHaveValue(
+    "Nova nota",
+  );
+});
