@@ -1,0 +1,33 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+# Arquitetura
+
+## Desktop
+
+- **src/main.tsx** monta a raiz e importa estilos. **src/app/App.tsx** compõe o desktop, controla foco, painéis e mensagens e envia comandos aos aplicativos. Os módulos de arquivos, mídia, notas e navegador usam React.lazy; AppBoundary isola falhas de carregamento.
+- **src/components** contém relógio, ícones e Frame. Um Frame captura Pointer Events no título e na alça, com identidade de ponteiro por operação. O conteúdo é memorizado durante movimentos. A ordem do array de janelas define a sobreposição. Minimizar oculta sem desmontar; fechar desmonta.
+- **src/features/windows.ts** mantém a geometria normal separada do estado maximizado. fit aplica os limites medidos pelo ResizeObserver sem destruir a posição anterior após rotação. Uma instância por aplicativo.
+- **src/styles** divide controles e janelas (base) e superfície, temas de paisagem, barra e responsividade (desktop). As transições respeitam redução de movimento.
+
+## Rastreamento
+
+useTracking gerencia a ativação explícita. services/camera prepara vídeo e canvas, transfere um ImageData por vez para tracking.worker e encerra trilhas, worker, eventos e requestAnimationFrame na limpeza. O worker carrega os modelos MediaPipe Hands Lite com TensorFlow.js/WASM em uma thread. A escolha evita depender de WebGL. O custo de cópia e a inferência variam por aparelho.
+
+| Qualidade | Maior dimensão de análise | Intervalo mínimo |
+| --- | ---: | ---: |
+| Econômico | 320 px | 100 ms |
+| Equilibrado | 480 px | 55 ms |
+| Alto | 640 px | 33 ms |
+
+O worker devolve coordenadas normalizadas de uma mão. features/gestures usa a distância entre polegar e indicador relativa à largura da palma, compensando a proporção do vídeo. Exige abertura prévia, 90 ms abaixo do limiar e margem de 0,16 para soltar. services/input suaviza movimento, evita clique após arraste e cancela a operação ao perder a mão. Um ponteiro manual suspende o virtual.
+
+Modelos distribuídos em public/detector e public/landmark: Google MediaPipe [detector Lite v1](https://tfhub.dev/mediapipe/tfjs-model/handpose_3d/detector/lite/1) e [landmarks Lite v1](https://tfhub.dev/mediapipe/tfjs-model/handpose_3d/landmark/lite/1). Conserve os pares de manifesto e pesos. Ao atualizar o detector, confira o caminho do módulo tfjs no worker e em vite.config.ts, além de testar a detecção no build.
+
+## Dados e aplicativos
+
+- services/state usa Zod, prefixo ar:1: no localStorage e padrões por preferência. A lista de janelas rejeita IDs duplicados ou desconhecidos. Salvamento de geometria após 180 ms ou pagehide. Ao mudar a versão, valide a anterior antes de converter. Notes lê a chave simples nota como alternativa inicial a notas, que inclui páginas e índice. Não há esquema conhecido do HTML anterior.
+- services/files abre IndexedDB workspace-ar na versão 1. Cria o store files no upgrade inicial, usa o nome como chave e add para evitar sobrescrita. Downloads e mídia usam URLs temporários. O reprodutor depende dos codecs locais.
+- Browser mantém histórico em memória por janela. O iframe permite formulários e scripts em origem isolada. O botão externo usa noreferrer. Fechar encerra o histórico; o conteúdo dos sites e a mídia em reprodução não são restaurados no reload.
+- Settings aplica preferências ao desktop e ao rastreador. Performance só mede FPS enquanto visível.
+
+Para incluir um aplicativo, declare o ID em services/state, registre nome e ícone em components/icons, implemente o módulo em features e conecte-o à seleção de conteúdo e barra em App. Teste fechamento, minimização, reabertura e restauração de sessões anteriores.

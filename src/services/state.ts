@@ -1,0 +1,62 @@
+import { z } from "zod";
+export const ids = [
+  "browser",
+  "files",
+  "notes",
+  "media",
+  "settings",
+  "performance",
+] as const;
+export type Id = (typeof ids)[number];
+const windowSchema = z.object({
+  id: z.enum(ids),
+  x: z.number(),
+  y: z.number(),
+  w: z.number(),
+  h: z.number(),
+  min: z.boolean(),
+  max: z.boolean(),
+});
+export type Win = z.infer<typeof windowSchema>;
+export const preferences = z.object({
+  theme: z.enum(["Sistema", "Claro", "Escuro"]).catch("Escuro"),
+  quality: z.enum(["Econômico", "Equilibrado", "Alto"]).catch("Equilibrado"),
+  wall: z.enum(["Serra", "Violeta", "Oceano"]).catch("Serra"),
+  speed: z.number().min(0.7).max(2).catch(1.25),
+  pinch: z.number().min(0.12).max(0.6).catch(0.32),
+  click: z.boolean().catch(true),
+  drag: z.boolean().catch(true),
+  scroll: z.boolean().catch(true),
+  ar: z.boolean().catch(false),
+});
+export type Pref = z.infer<typeof preferences>;
+export const session = z
+  .array(windowSchema)
+  .refine((list) => new Set(list.map((w) => w.id)).size === list.length);
+export function read<T>(
+  key: string,
+  schema: z.ZodType<T>,
+  fallback: T,
+  error: (msg: string) => void,
+) {
+  try {
+    const raw = localStorage.getItem("ar:1:" + key);
+    if (raw !== null) return schema.parse(JSON.parse(raw));
+  } catch {
+    queueMicrotask(() => error("Falha ao recuperar " + key));
+  }
+  return fallback;
+}
+export function save(
+  key: string,
+  value: unknown,
+  error: (msg: string) => void,
+) {
+  try {
+    localStorage.setItem("ar:1:" + key, JSON.stringify(value));
+    return true;
+  } catch {
+    error("Não foi possível salvar " + key);
+    return false;
+  }
+}
