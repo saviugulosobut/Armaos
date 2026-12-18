@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { legacy } from "../services/legacy";
 import { z } from "zod";
 import { Plus, Trash2, Download, Upload } from "lucide-react";
 import { read, save } from "../services/state";
@@ -13,7 +14,17 @@ export default function Notes({ notify }: { notify: (s: string) => void }) {
     read(
       "notas",
       schema,
-      () => ({ pages: [read("nota", z.string(), "", notify)], index: 0 }),
+      () => ({
+        pages: [
+          read(
+            "nota",
+            z.string(),
+            () => legacy("note", (v) => z.string().parse(v), ""),
+            notify,
+          ),
+        ],
+        index: 0,
+      }),
       notify,
     ),
   );

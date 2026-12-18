@@ -7,6 +7,8 @@ export function measure(p: Point[], aspect: number) {
     x: 1 - p[8].x,
     y: p[8].y,
     ratio: d(4, 8) / Math.max(0.01, d(5, 17)),
+    point:
+      d(8, 0) > d(6, 0) * 1.18 && d(12, 0) < d(10, 0) && d(16, 0) < d(14, 0),
     two:
       d(12, 0) > d(10, 0) * 1.18 &&
       d(8, 0) > d(6, 0) * 1.18 &&

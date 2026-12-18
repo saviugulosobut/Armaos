@@ -28,6 +28,49 @@ export function Tracking({ p, set, status, toggle, calibrate }: Controls) {
         para clicar. Mantenha a pinça para mover a barra da janela ou o canto
         inferior. Para rolar, estenda indicador e médio e dobre o anelar.
       </p>
+      <label>
+        Câmera
+        <select
+          value={p.facing}
+          onChange={(e) =>
+            set({
+              facing: e.target.value === "environment" ? "environment" : "user",
+            })
+          }
+        >
+          <option value="user">Frontal</option>
+          <option value="environment">Traseira</option>
+        </select>
+      </label>
+      <label>
+        Rastreamento de mãos
+        <input
+          type="checkbox"
+          checked={p.hands}
+          onChange={(e) => set({ hands: e.target.checked })}
+        />
+      </label>
+      <label>
+        Selecionar atalhos por permanência
+        <input
+          type="checkbox"
+          checked={p.dwell}
+          onChange={(e) => set({ dwell: e.target.checked })}
+        />
+      </label>
+      {p.dwell && (
+        <label>
+          Tempo de seleção · {p.dwellTime.toFixed(1)} s
+          <input
+            type="range"
+            min=".6"
+            max="2.5"
+            step=".1"
+            value={p.dwellTime}
+            onChange={(e) => set({ dwellTime: +e.target.value })}
+          />
+        </label>
+      )}
       <button onClick={calibrate}>Calibrar com os dedos unidos</button>
       <label>
         Sensibilidade · {p.speed.toFixed(2)}×

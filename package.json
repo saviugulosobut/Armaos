@@ -17,6 +17,7 @@
     "@tensorflow/tfjs-core": "^4.22.0",
     "idb": "^8",
     "lucide-react": "^0.468.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19",
     "react-dom": "^19",
     "zod": "^4"
@@ -25,6 +26,7 @@
     "@playwright/test": "^1.66.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/webxr": "^0.5.24",
     "prettier": "^3",
     "typescript": "~5.9.3",
     "vite": "^7"

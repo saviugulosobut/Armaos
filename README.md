@@ -4,7 +4,21 @@
 
 # Workspace AR · Armaos
 
-Desktop web em português com janelas, mouse, toque e controle opcional por uma mão. React 19, TypeScript e Vite. O repositório de partida continha apenas o título Armaos. Esta é a primeira implementação disponível aqui.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:cb0e9c666b60847eee3dbaf7c4c7287c0079221c756b143d957c7773200f9dbf -->
+
+Desktop web em português com janelas, mouse, toque e controle opcional por uma mão. React 19, TypeScript e Vite. Esta edição foi revisada usando o HTML original workspace-ar (7) como referência.
+
+### Recursos recuperados do original
+
+- Navegador com até seis abas, histórico persistente, pesquisa na Wikipédia e favoritos editáveis.
+- Arquivos com arrastar e soltar, prévias de texto, imagem, CSV e HTML isolado, além de leitor de PDF local com páginas e zoom.
+- Câmera frontal ou traseira, modo só câmera, teclado virtual em campos de texto, seleção por permanência em atalhos e AR imersiva por WebXR quando suportada. A orientação desloca a paisagem sem tirar janelas da tela.
+- Se as duas versões forem abertas na mesma origem HTTP(S), o app aproveita nota, atalhos, histórico e preferências compatíveis quando ainda não existir um registro no formato novo. Navegadores isolam dados entre origens e páginas locais. Em outra origem, baixe a nota como TXT no original e importe-a em Notas. Arquivos antigos só existiam na memória da sessão; importe-os novamente.
+- O HTML de referência tinha uma chave de API embutida. A chave e o painel de configuração sem integração funcional não fazem parte do build. O modo WebXR usa toque e encerra a captura da câmera usada para gestos.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 ## Executar
 

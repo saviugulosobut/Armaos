@@ -23,9 +23,20 @@ import { manage } from "../features/windows";
 import { apps, Tile } from "../components/icons";
 import AppBoundary from "../components/AppBoundary";
 import Clock from "../components/Clock";
+import Spatial from "../features/Spatial";
+import GestureKeyboard from "../components/GestureKeyboard";
 import Frame from "../components/Frame";
 import { Settings, Tracking, Performance } from "../features/Settings";
 import { useTracking } from "../features/useTracking";
+import BookmarkLinks from "../components/BookmarkLinks";
+import {
+  bookmarksSchema,
+  defaults,
+  type Bookmark,
+} from "../features/bookmarks";
+import { legacy, legacySettings, legacyBookmarks } from "../services/legacy";
+import type { Navigation } from "../features/Browser";
+const Bookmarks = lazy(() => import("../features/Bookmarks"));
 const Browser = lazy(() => import("../features/Browser"));
 const Files = lazy(() => import("../features/Files"));
 const Media = lazy(() => import("../features/Media"));
@@ -50,13 +61,15 @@ export default function App() {
     return () => clearTimeout(id);
   }, [toast]);
   const [p, change] = useState(() =>
-    read("preferências", preferences, preferences.parse({}), notify),
+    read(
+      "preferências",
+      preferences,
+      () => preferences.parse(legacy("s", legacySettings, {})),
+      notify,
+    ),
   );
-  const { video, cursor, controls, status, on, getMetrics } = useTracking(
-    p,
-    change,
-    notify,
-  );
+  const { video, cursor, controls, status, on, getMetrics, power } =
+    useTracking(p, change, notify);
   useEffect(() => {
     save("preferências", p, notify);
   }, [p, notify]);
@@ -65,6 +78,23 @@ export default function App() {
     w: innerWidth,
     h: Math.max(1, innerHeight - 160),
   });
+  const [bookmarks, setBookmarks] = useState(() =>
+    read(
+      "atalhos",
+      bookmarksSchema,
+      () => legacy("sc", legacyBookmarks, defaults),
+      notify,
+    ),
+  );
+  const [navigation, navigate] = useState<Navigation>();
+  const storeBookmarks = useCallback(
+    (values: Bookmark[]) => {
+      setBookmarks(values);
+      save("atalhos", values, notify);
+    },
+    [notify],
+  );
+  const workspace = useRef<HTMLElement>(null);
   const desk = useRef<HTMLDivElement>(null);
   const [source, select] = useState<File>();
   useEffect(() => {
@@ -98,6 +128,25 @@ export default function App() {
     },
     [area],
   );
+  const openBookmark = (item: Bookmark) => {
+    if (item.u === "note") command("notes");
+    else {
+      navigate({ url: item.u });
+      command("browser");
+    }
+  };
+  const addBookmark = (item: Bookmark) => {
+    if (bookmarks.some((b) => b.u === item.u)) {
+      notify("Endereço já nos atalhos");
+      return;
+    }
+    if (bookmarks.length >= 20) {
+      notify("Limite de 20 atalhos");
+      return;
+    }
+    storeBookmarks([...bookmarks, item]);
+    notify("Atalho adicionado");
+  };
   const update = useCallback(
     (win: Win) =>
       setWins((list) => list.map((w) => (w.id === win.id ? win : w))),
@@ -122,7 +171,16 @@ export default function App() {
         case "media":
           return <Media source={source} select={select} />;
         case "browser":
-          return <Browser />;
+          return (
+            <Browser
+              request={navigation}
+              items={bookmarks}
+              add={addBookmark}
+              notify={notify}
+            />
+          );
+        case "bookmarks":
+          return <Bookmarks items={bookmarks} set={storeBookmarks} />;
         case "notes":
           return <Notes notify={notify} />;
         case "settings":
@@ -138,10 +196,27 @@ export default function App() {
     return Object.fromEntries(
       ids.map((id) => [id, <AppBoundary>{render(id)}</AppBoundary>]),
     );
-  }, [minimized, source, p, status, notify, command, on, getMetrics]);
+  }, [
+    minimized,
+    source,
+    p,
+    status,
+    notify,
+    command,
+    on,
+    getMetrics,
+    bookmarks,
+    navigation,
+    storeBookmarks,
+  ]);
   function shortcut(id: Id) {
     return (
-      <button key={id} className="shortcut" onClick={() => command(id)}>
+      <button
+        key={id}
+        className="shortcut"
+        data-dwell
+        onClick={() => command(id)}
+      >
         <Tile id={id} />
         {apps[id].label}
       </button>
@@ -149,6 +224,7 @@ export default function App() {
   }
   return (
     <main
+      ref={workspace}
       data-theme={p.theme}
       data-quality={p.quality}
       onPointerDown={(e) => {
@@ -160,7 +236,11 @@ export default function App() {
         muted
         playsInline
         ref={video}
-        className={"camera " + (p.ar ? "background" : "")}
+        className={
+          "camera " +
+          (p.ar ? "background " : "") +
+          (p.facing === "environment" ? "rear" : "")
+        }
         hidden={!on}
       />
       <nav>
@@ -192,6 +272,21 @@ export default function App() {
       <div className="desktop">
         <Clock />
         <div className="shortcuts">{ids.slice(0, 4).map(shortcut)}</div>
+        {!active && (
+          <div className="launchCard">
+            <div className="launchTitle">
+              <span>WORKSPACE AR</span>
+              <button
+                title="Gerenciar atalhos"
+                onClick={() => command("bookmarks")}
+              >
+                <Settings2 size={15} />
+              </button>
+            </div>
+            <h2>Seu espaço</h2>
+            <BookmarkLinks items={bookmarks.slice(0, 4)} open={openBookmark} />
+          </div>
+        )}
       </div>
       <div className="desk" ref={desk}>
         {wins.map((win) => (
@@ -210,7 +305,11 @@ export default function App() {
         </button>
         <hr />
         {ids
-          .filter((id) => id !== "performance" || wins.some((w) => w.id === id))
+          .filter(
+            (id) =>
+              !["performance", "bookmarks"].includes(id) ||
+              wins.some((w) => w.id === id),
+          )
           .map((id) => (
             <button
               key={id}
@@ -227,16 +326,29 @@ export default function App() {
           <PanelsTopLeft />
         </button>
       </footer>
-      {panel && (
-        <aside className={panel}>
+      {
+        <aside className={panel ?? undefined} hidden={!panel}>
           <div className="row">
-            <h3>{panels[panel]}</h3>
+            <h3>{panel && panels[panel]}</h3>
             <button title="Fechar painel" onClick={() => show(null)}>
               <X />
             </button>
           </div>
-          {panel === "menu" && <div className="grid">{ids.map(shortcut)}</div>}
+          {panel === "menu" && (
+            <>
+              <div className="grid">{ids.map(shortcut)}</div>
+              <h3>Favoritos</h3>
+              <BookmarkLinks items={bookmarks} open={openBookmark} />
+            </>
+          )}
           {panel === "hands" && <Tracking {...controls} />}
+          <div hidden={panel !== "hands"}>
+            <Spatial
+              root={workspace}
+              stopCamera={() => power(false)}
+              notify={notify}
+            />
+          </div>
           {panel === "bell" &&
             (messages.length ? (
               <>
@@ -269,8 +381,9 @@ export default function App() {
               <p>Nenhuma janela aberta</p>
             ))}
         </aside>
-      )}
+      }
       {toast && <output onClick={() => say("")}>{toast}</output>}
+      {on && <GestureKeyboard />}
       <div ref={cursor} className="cursor" hidden />
     </main>
   );

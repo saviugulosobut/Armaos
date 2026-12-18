@@ -5,6 +5,7 @@ import {
   CirclePlay,
   Settings,
   Activity,
+  Bookmark,
 } from "lucide-react";
 import type { Id } from "../services/state";
 export const apps = {
@@ -13,6 +14,7 @@ export const apps = {
   notes: { Icon: NotebookPen, label: "Notas" },
   media: { Icon: CirclePlay, label: "Mídia" },
   settings: { Icon: Settings, label: "Ajustes" },
+  bookmarks: { Icon: Bookmark, label: "Atalhos" },
   performance: { Icon: Activity, label: "Desempenho" },
 };
 export function Tile({ id }: { id: Id }) {

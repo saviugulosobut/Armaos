@@ -6,6 +6,7 @@ export const ids = [
   "media",
   "settings",
   "performance",
+  "bookmarks",
 ] as const;
 export type Id = (typeof ids)[number];
 const windowSchema = z.object({
@@ -27,6 +28,10 @@ export const preferences = z.object({
   click: z.boolean().catch(true),
   drag: z.boolean().catch(true),
   scroll: z.boolean().catch(true),
+  facing: z.enum(["user", "environment"]).catch("user"),
+  dwell: z.boolean().catch(false),
+  dwellTime: z.number().min(0.6).max(2.5).catch(1.3),
+  hands: z.boolean().catch(true),
   ar: z.boolean().catch(false),
 });
 export type Pref = z.infer<typeof preferences>;

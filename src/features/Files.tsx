@@ -1,3 +1,4 @@
+import FilePreview from "./FilePreview";
 import { useEffect, useState } from "react";
 import {
   Upload,
@@ -15,6 +16,7 @@ export default function Files({
   notify: (s: string) => void;
   play: (f: File) => void;
 }) {
+  const [preview, setPreview] = useState<File>();
   const [names, set] = useState<string[]>([]);
   const [editing, setEditing] = useState<string | null>(null);
   const [newName, setNewName] = useState("");
@@ -28,13 +30,21 @@ export default function Files({
   }, []);
   async function operate(
     name: string,
-    action: "add" | "delete" | "read" | "play",
+    action: "add" | "delete" | "read" | "play" | "preview",
     value?: File,
   ) {
     try {
       if (action === "delete" && !confirm("Excluir " + name + "?")) return;
-      const data = await file(name, action === "play" ? "read" : action, value);
+      const data = await file(
+        name,
+        action === "play" || action === "preview" ? "read" : action,
+        value,
+      );
       if (data) {
+        if (action === "preview") {
+          setPreview(data);
+          return;
+        }
         if (action === "play") {
           play(data);
           return;
@@ -77,8 +87,30 @@ export default function Files({
       setRenaming(false);
     }
   }
+  if (preview)
+    return (
+      <div className="pad">
+        <FilePreview
+          key={preview.name}
+          file={preview}
+          onClose={() => setPreview(undefined)}
+        />
+      </div>
+    );
+  async function importFiles(list: File[]) {
+    for (const f of list) await operate(f.name, "add", f);
+  }
   return (
-    <div className="pad">
+    <div
+      className="pad"
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes("Files")) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        void importFiles(Array.from(e.dataTransfer.files));
+      }}
+    >
       <label className="primary">
         <Upload /> Importar
         <input
@@ -88,7 +120,7 @@ export default function Files({
           onChange={async (e) => {
             const list = Array.from(e.target.files || []);
             e.target.value = "";
-            for (const f of list) await operate(f.name, "add", f);
+            await importFiles(list);
           }}
         />
       </label>
@@ -123,7 +155,15 @@ export default function Files({
               </button>
             </form>
           ) : (
-            <strong>{name}</strong>
+            <strong>
+              <button
+                className="fileName"
+                title="Visualizar arquivo"
+                onClick={() => operate(name, "preview")}
+              >
+                {name}
+              </button>
+            </strong>
           )}
           {editing !== name && (
             <button

@@ -67,6 +67,10 @@ export function camera(
   function tick(now: number) {
     if (stopped || !worker || !ctx) return;
     const p = prefs();
+    if (busy && now - last > 8000 && Number.isFinite(last)) {
+      error(Error("O rastreador não respondeu. Ligue a câmera novamente."));
+      return;
+    }
     if (lastResult && !stale && now - lastResult > 1500) {
       input.reset();
       ratio(undefined);
@@ -112,7 +116,7 @@ export function camera(
       throw Error("Câmera requer HTTPS ou localhost");
     stream = await navigator.mediaDevices.getUserMedia({
       video: {
-        facingMode: "user",
+        facingMode: { ideal: prefs().facing },
         width: { ideal: 640 },
         height: { ideal: 480 },
       },
@@ -127,6 +131,10 @@ export function camera(
     video.srcObject = stream;
     await video.play();
     if (stopped) return;
+    if (!prefs().hands) {
+      status("Somente câmera");
+      return;
+    }
     if (!ctx) throw Error("Canvas indisponível");
     worker = new Worker(new URL("./tracking.worker.ts", import.meta.url), {
       type: "module",
@@ -164,7 +172,14 @@ export function camera(
       lastResult = now;
       stale = false;
       ratio(
-        input.frame(data.points, canvas.width / canvas.height, prefs(), now),
+        input.frame(
+          data.points,
+          canvas.width / canvas.height,
+          prefs(),
+          now,
+          stream?.getVideoTracks()[0]?.getSettings().facingMode !==
+            "environment" && prefs().facing !== "environment",
+        ),
       );
       status(data.points.length ? "Mão detectada" : "Procurando mão");
     };

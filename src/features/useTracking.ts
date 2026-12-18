@@ -60,7 +60,7 @@ export function useTracking(
       metrics.current = null;
       document.removeEventListener("visibilitychange", hide);
     };
-  }, [on, notify]);
+  }, [on, notify, p.facing, p.hands]);
   const controls = {
     p,
     status,
@@ -82,5 +82,5 @@ export function useTracking(
       notify("Pinça calibrada");
     },
   };
-  return { video, cursor, controls, status, on, getMetrics };
+  return { video, cursor, controls, status, on, getMetrics, power };
 }

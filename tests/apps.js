@@ -9,7 +9,11 @@
     throw Error(String(test));
   }
   q("footer [title=Navegador]").click();
-  await until(() => q("iframe"));
+  await until(() => q("input[name=url]"));
+  const start = q("input[name=url]");
+  start.value = "example.org";
+  start.form.requestSubmit();
+  await until(() => q("iframe")?.src === "https://example.org/");
   const input = q("input[name=url]");
   input.value = "example.com";
   input.form.requestSubmit();
