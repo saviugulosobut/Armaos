@@ -6,10 +6,20 @@ test("camera starts the real worker and releases the stream on shutdown", async 
   test.setTimeout(60000);
   await page.addInitScript(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = 320;
-    canvas.height = 240;
+    canvas.width = 800;
+    canvas.height = 600;
     const stream = canvas.captureStream(20);
-    setInterval(() => canvas.getContext("2d")!.fillRect(0, 0, 320, 240), 50);
+    setInterval(() => canvas.getContext("2d")!.fillRect(0, 0, 800, 600), 50);
+    const widths: number[] = [];
+    Object.defineProperty(window, "testFrameWidths", { value: widths });
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (
+      message: unknown,
+      transfer?: Transferable[],
+    ) {
+      if (message instanceof ImageData) widths.push(message.width);
+      return post.call(this, message, transfer ?? []);
+    };
     Object.defineProperty(window, "testCameraStream", { value: stream });
     Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
       value: async () => stream,
@@ -43,6 +53,33 @@ test("camera starts the real worker and releases the stream on shutdown", async 
   await expect(performance.getByText("Tempo médio por quadro")).toContainText(
     "ms",
   );
+  await page.locator('nav [title="Ajustes"]').click();
+  const quality = page
+    .getByRole("region", { name: "Ajustes" })
+    .getByLabel("Qualidade");
+  for (const [level, width] of [
+    ["Econômico", 320],
+    ["Equilibrado", 480],
+    ["Alto", 640],
+  ] as const) {
+    await page.evaluate(() => {
+      (
+        window as unknown as { testFrameWidths: number[] }
+      ).testFrameWidths.length = 0;
+    });
+    await quality.selectOption(level);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              (window as unknown as { testFrameWidths: number[] })
+                .testFrameWidths,
+          ),
+        { timeout: 15000 },
+      )
+      .toContain(width);
+  }
   await page.getByTitle("Controle por gestos").click();
   await panel.getByRole("button", { name: "Desligar" }).click();
   await expect(panel.getByText("Desligada")).toBeVisible();
@@ -57,6 +94,10 @@ test("camera starts the real worker and releases the stream on shutdown", async 
   await expect(performance.getByText("Análise da câmera")).toContainText("—", {
     timeout: 5000,
   });
+  await page.reload();
+  await expect(
+    page.getByRole("region", { name: "Ajustes" }).getByLabel("Qualidade"),
+  ).toHaveValue("Alto");
 });
 
 test("camera permission errors are visible and allow another attempt", async ({
