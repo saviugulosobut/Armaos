@@ -40,6 +40,12 @@ Modelos distribuídos em public/detector e public/landmark: Google MediaPipe [de
 
 <!-- /coderabbit-ai-generated:v1 -->
 - Browser mantém histórico em memória por janela. O iframe permite formulários e scripts em origem isolada. O botão externo usa noreferrer. Fechar encerra o histórico; o conteúdo dos sites e a mídia em reprodução não são restaurados no reload.
-- Settings aplica preferências ao desktop e ao rastreador. Performance só mede FPS enquanto visível.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:04e9450a0a52fac1b6f550e651d20076a67ff4965aeb46213b53dbad2145dfc4 -->
+
+- Settings aplica preferências ao desktop e ao rastreador. Performance mede FPS da interface enquanto visível e lê a taxa e a latência médias das inferências feitas pela câmera. As medições são agregadas sem atualizar a interface a cada quadro e deixam de aparecer quando ficam antigas ou a câmera é desligada.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Para incluir um aplicativo, declare o ID em services/state, registre nome e ícone em components/icons, implemente o módulo em features e conecte-o à seleção de conteúdo e barra em App. Teste fechamento, minimização, reabertura e restauração de sessões anteriores.

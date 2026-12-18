@@ -5,6 +5,7 @@ import {
   protectedStorageKeys,
   type Pref,
 } from "../services/state";
+import type { TrackingMetrics } from "../services/camera";
 export type Controls = {
   p: Pref;
   set: (patch: Partial<Pref>) => void;
@@ -142,8 +143,17 @@ export function Settings(c: Controls) {
     </div>
   );
 }
-export function Performance({ p, status }: { p: Pref; status: string }) {
+export function Performance({
+  p,
+  status,
+  getMetrics,
+}: {
+  p: Pref;
+  status: string;
+  getMetrics: () => TrackingMetrics | null;
+}) {
   const [fps, set] = useState(0);
+  const [tracking, setTracking] = useState<TrackingMetrics | null>(null);
   useEffect(() => {
     let last = performance.now(),
       count = 0,
@@ -152,6 +162,8 @@ export function Performance({ p, status }: { p: Pref; status: string }) {
       count++;
       if (t - last >= 1000) {
         set(Math.round((count * 1000) / (t - last)));
+        const sample = getMetrics();
+        setTracking(sample && t - sample.updated < 3000 ? sample : null);
         last = t;
         count = 0;
       }
@@ -159,7 +171,7 @@ export function Performance({ p, status }: { p: Pref; status: string }) {
     }
     id = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(id);
-  }, []);
+  }, [getMetrics]);
   return (
     <div className="pad">
       <h2>{fps} FPS</h2>
@@ -169,6 +181,14 @@ export function Performance({ p, status }: { p: Pref; status: string }) {
       </label>
       <label>
         Qualidade <b>{p.quality}</b>
+      </label>
+      <label>
+        Análise da câmera{" "}
+        <b>{tracking ? `${tracking.rate.toFixed(1)} quadros/s` : "—"}</b>
+      </label>
+      <label>
+        Tempo médio por quadro{" "}
+        <b>{tracking ? `${Math.round(tracking.latency)} ms` : "—"}</b>
       </label>
     </div>
   );

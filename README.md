@@ -43,7 +43,13 @@ Arraste pelo título e redimensione pelo canto inferior direito. A alça também
 
 <!-- /coderabbit-ai-generated:v1 -->
 - **Navegador:** digite um URL externo. Voltar e avançar percorrem os endereços enviados pela barra. Sites que exigem cookies, permissões, scripts privilegiados ou bloqueiam iframe podem não funcionar. Use o botão de nova aba. O app não inspeciona a navegação interna de outros sites.
-- **Ajustes e Desempenho:** troque o tema, paisagem e qualidade. Para aparelhos modestos, comece em Econômico. O painel mede quadros da interface, não inferências por segundo. O sino guarda eventos da sessão.
+- **Ajustes e Desempenho:** troque o tema, paisagem e qualidade. Para aparelhos modestos, comece em Econômico. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:ef35ade4d36d6ddcfc2f0e54b882bf23d36d42b6f5c660f44f5d87236055ca1f -->
+
+O painel exibe separadamente os quadros da interface, a taxa de análise da câmera e o tempo médio por quadro. As medições da câmera desaparecem quando não há resultados recentes.
+
+<!-- /coderabbit-ai-generated:v1 --> O sino guarda eventos da sessão.
 
 ## Câmera e Android
 

@@ -1,12 +1,13 @@
 import {
   useEffect,
+  useCallback,
   useRef,
   useState,
   type Dispatch,
   type SetStateAction,
 } from "react";
 import type { Pref } from "../services/state";
-import { camera } from "../services/camera";
+import { camera, type TrackingMetrics } from "../services/camera";
 export function useTracking(
   p: Pref,
   change: Dispatch<SetStateAction<Pref>>,
@@ -18,6 +19,8 @@ export function useTracking(
     [status, state] = useState("Desligada");
   const ratio = useRef<{ value: number; time: number } | undefined>(undefined),
     prefs = useRef(p);
+  const metrics = useRef<TrackingMetrics | null>(null);
+  const getMetrics = useCallback(() => metrics.current, []);
   useEffect(() => {
     prefs.current = p;
   }, [p]);
@@ -28,6 +31,7 @@ export function useTracking(
     }
     state("Iniciando…");
     ratio.current = undefined;
+    metrics.current = null;
     const stop = camera(
       video.current!,
       cursor.current!,
@@ -40,6 +44,9 @@ export function useTracking(
       (v) =>
         (ratio.current =
           v === undefined ? undefined : { value: v, time: performance.now() }),
+      (value) => {
+        metrics.current = value;
+      },
     );
     function hide() {
       if (document.hidden) {
@@ -50,6 +57,7 @@ export function useTracking(
     document.addEventListener("visibilitychange", hide);
     return () => {
       stop();
+      metrics.current = null;
       document.removeEventListener("visibilitychange", hide);
     };
   }, [on, notify]);
@@ -74,5 +82,5 @@ export function useTracking(
       notify("Pinça calibrada");
     },
   };
-  return { video, cursor, controls, status, on };
+  return { video, cursor, controls, status, on, getMetrics };
 }

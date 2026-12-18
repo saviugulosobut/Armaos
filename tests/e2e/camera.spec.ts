@@ -30,6 +30,20 @@ test("camera starts the real worker and releases the stream on shutdown", async 
         ).testCameraStream.getTracks()[0].readyState,
     ),
   ).toBe("live");
+  await page.locator('footer [title="Aplicativos"]').click();
+  await page
+    .locator("aside.menu")
+    .getByRole("button", { name: "Desempenho" })
+    .click();
+  const performance = page.getByRole("region", { name: "Desempenho" });
+  await expect(performance.getByText("Análise da câmera")).toContainText(
+    "quadros/s",
+    { timeout: 15000 },
+  );
+  await expect(performance.getByText("Tempo médio por quadro")).toContainText(
+    "ms",
+  );
+  await page.getByTitle("Controle por gestos").click();
   await panel.getByRole("button", { name: "Desligar" }).click();
   await expect(panel.getByText("Desligada")).toBeVisible();
   expect(
@@ -40,6 +54,9 @@ test("camera starts the real worker and releases the stream on shutdown", async 
         ).testCameraStream.getTracks()[0].readyState,
     ),
   ).toBe("ended");
+  await expect(performance.getByText("Análise da câmera")).toContainText("—", {
+    timeout: 5000,
+  });
 });
 
 test("camera permission errors are visible and allow another attempt", async ({

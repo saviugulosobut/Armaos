@@ -1,5 +1,10 @@
 import type { Pref } from "./state";
 import { pointer } from "./input";
+export type TrackingMetrics = {
+  rate: number;
+  latency: number;
+  updated: number;
+};
 export function camera(
   video: HTMLVideoElement,
   cursor: HTMLElement,
@@ -7,6 +12,7 @@ export function camera(
   status: (s: string) => void,
   fail: (msg: string) => void,
   ratio: (n: number | undefined) => void,
+  metrics: (value: TrackingMetrics) => void = () => {},
 ) {
   let stream: MediaStream | undefined, worker: Worker | undefined;
   let stopped = false,
@@ -23,11 +29,13 @@ export function camera(
     if (e.type === "pointerdown") manualPointers.add(e.pointerId);
     else manualPointers.delete(e.pointerId);
     pausedUntil = performance.now() + 1100;
+    metricStart = metricFrames = metricTime = 0;
     input.reset();
   }
   function blur() {
     manualPointers.clear();
     pausedUntil = performance.now() + 1100;
+    metricStart = metricFrames = metricTime = 0;
     input.reset();
     ratio(undefined);
   }
@@ -53,6 +61,9 @@ export function camera(
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   let busy = true;
+  let metricStart = 0,
+    metricFrames = 0,
+    metricTime = 0;
   function tick(now: number) {
     if (stopped || !worker || !ctx) return;
     const p = prefs();
@@ -131,6 +142,19 @@ export function camera(
       busy = false;
       const now = performance.now();
       if (manualPointers.size || data.ready || now < pausedUntil) return;
+      if (!metricStart) metricStart = last;
+      metricFrames++;
+      metricTime += now - last;
+      if (now - metricStart >= 1000) {
+        metrics({
+          rate: (metricFrames * 1000) / (now - metricStart),
+          latency: metricTime / metricFrames,
+          updated: now,
+        });
+        metricStart = 0;
+        metricFrames = 0;
+        metricTime = 0;
+      }
       if (now - last > 1500) {
         input.reset();
         ratio(undefined);

@@ -16,7 +16,8 @@
   let worker,
     frames = 0,
     status = "",
-    failure = "";
+    failure = "",
+    sample = null;
   const OriginalWorker = window.Worker;
   const originalGetUserMedia = navigator.mediaDevices.getUserMedia;
   class FakeWorker {
@@ -62,6 +63,7 @@
       (value) => (status = value),
       (value) => (failure = value),
       () => {},
+      (value) => (sample = value),
     );
     await until(() => !cursor.hidden && frames >= 2, "no initial result");
     await until(
@@ -72,13 +74,15 @@
     worker.onmessage({ data: { points } }); // reply to the old frame
     await until(() => frames >= 3, "next frame not submitted");
     if (!cursor.hidden) throw Error("old result was accepted");
+    if (!sample || sample.rate <= 0 || sample.latency <= 0)
+      throw Error("missing inference metrics");
     worker.onmessage({ data: { points } });
     await until(
       () => !cursor.hidden && status === "Mão detectada",
       "fresh result not accepted",
     );
     if (failure) throw Error(failure);
-    return "stale result ignored, fresh result accepted";
+    return "stale result ignored, fresh result accepted, metrics available";
   } finally {
     stop?.();
     clearInterval(timer);

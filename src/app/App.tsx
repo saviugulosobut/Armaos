@@ -52,7 +52,7 @@ export default function App() {
   const [p, change] = useState(() =>
     read("preferências", preferences, preferences.parse({}), notify),
   );
-  const { video, cursor, controls, status, on } = useTracking(
+  const { video, cursor, controls, status, on, getMetrics } = useTracking(
     p,
     change,
     notify,
@@ -128,13 +128,17 @@ export default function App() {
         case "settings":
           return <Settings {...controls} />;
         case "performance":
-          return !minimized && <Performance p={p} status={status} />;
+          return (
+            !minimized && (
+              <Performance p={p} status={status} getMetrics={getMetrics} />
+            )
+          );
       }
     }
     return Object.fromEntries(
       ids.map((id) => [id, <AppBoundary>{render(id)}</AppBoundary>]),
     );
-  }, [minimized, source, p, status, notify, command, on]);
+  }, [minimized, source, p, status, notify, command, on, getMetrics]);
   function shortcut(id: Id) {
     return (
       <button key={id} className="shortcut" onClick={() => command(id)}>
