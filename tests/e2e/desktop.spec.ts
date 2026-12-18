@@ -23,6 +23,12 @@ test("windows, notes and imported files survive a reload", async ({ page }) => {
   expect((await notes.boundingBox())!.width).toBeGreaterThan(
     beforeResize.width,
   );
+  const keyboardWidth = (await notes.boundingBox())!.width;
+  await notes.getByRole("button", { name: "Redimensionar janela" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect
+    .poll(async () => (await notes.boundingBox())!.width)
+    .toBe(keyboardWidth - 10);
 
   await notes.getByTitle("Maximizar").click();
   await expect(notes.getByTitle("Restaurar")).toBeVisible();
@@ -121,4 +127,67 @@ test("invalid stored values remain intact until the user discards them", async (
   await expect(page.getByRole("textbox", { name: "Nota" })).toHaveValue(
     "Nova nota",
   );
+});
+
+test.describe("touchscreen", () => {
+  test.use({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("moves and resizes a restored window, then fits after rotation", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/");
+    await page.locator('footer [title="Notas"]').tap();
+    const notes = page.getByRole("region", { name: "Notas" });
+    await notes.getByTitle("Restaurar").tap();
+    const client = await context.newCDPSession(page);
+    const drag = async (x: number, y: number, dx: number, dy: number) => {
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y, id: 1 }],
+      });
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + dx, y: y + dy, id: 1 }],
+      });
+      await client.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+    };
+    const before = (await notes.boundingBox())!;
+    const title = (await notes.locator("header").boundingBox())!;
+    await drag(title.x + 80, title.y + 20, 15, 15);
+    await expect
+      .poll(async () => (await notes.boundingBox())!.x)
+      .toBeGreaterThan(before.x + 5);
+    const handle = (await notes.locator(".resize").boundingBox())!;
+    const width = (await notes.boundingBox())!.width;
+    await drag(handle.x + 20, handle.y + 20, -30, -20);
+    await expect
+      .poll(async () => (await notes.boundingBox())!.width)
+      .toBeLessThan(width - 10);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect
+      .poll(async () => {
+        const [win, desk] = await Promise.all([
+          notes.boundingBox(),
+          page.locator(".desk").boundingBox(),
+        ]);
+        return (
+          !!win &&
+          !!desk &&
+          win.x >= desk.x &&
+          win.y >= desk.y &&
+          win.x + win.width <= desk.x + desk.width + 1 &&
+          win.y + win.height <= desk.y + desk.height + 1
+        );
+      })
+      .toBe(true);
+    await client.detach();
+  });
 });

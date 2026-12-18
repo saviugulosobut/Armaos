@@ -1,4 +1,10 @@
-import { memo, useRef, type ReactNode, type PointerEvent } from "react";
+import {
+  memo,
+  useRef,
+  type ReactNode,
+  type PointerEvent,
+  type KeyboardEvent,
+} from "react";
 import { X, Minus, Square, Copy } from "lucide-react";
 import { fit, type Area } from "../features/windows";
 import type { Win, Id } from "../services/state";
@@ -67,6 +73,28 @@ export default memo(function Frame({
   function end(e: PointerEvent) {
     if (e.pointerId === start.current?.id) start.current = null;
   }
+  function resizeWithKeyboard(e: KeyboardEvent) {
+    const direction: Record<string, [number, number]> = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    };
+    const delta = direction[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const step = e.shiftKey ? 40 : 10;
+    update(
+      fit(
+        {
+          ...rect,
+          w: Math.min(area.w - rect.x, rect.w + delta[0] * step),
+          h: Math.min(area.h - rect.y, rect.h + delta[1] * step),
+        },
+        area,
+      ),
+    );
+  }
   const { Icon, label } = apps[id];
   return (
     <section
@@ -115,6 +143,12 @@ export default memo(function Frame({
         <div
           data-grip
           className="resize"
+          role="button"
+          aria-label="Redimensionar janela"
+          title="Redimensionar com as setas"
+          tabIndex={0}
+          onFocus={() => command(id, "focus")}
+          onKeyDown={resizeWithKeyboard}
           onPointerDown={(e) => down(e, true)}
         />
       )}

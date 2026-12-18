@@ -27,7 +27,13 @@ O build verifica os tipos e gera **dist/**. Publique o conteúdo completo dessa 
 
 ## Usar
 
-- Clique em um atalho ou abra a grade de aplicativos. Na barra inferior, o aplicativo ativo minimiza ao clicar; um minimizado volta à frente. Use Janelas para listar e fechar. Arraste pelo título e redimensione pelo canto inferior direito. Em celulares, restaure primeiro a janela maximizada.
+- Clique em um atalho ou abra a grade de aplicativos. Na barra inferior, o aplicativo ativo minimiza ao clicar; um minimizado volta à frente. Use Janelas para listar e fechar. <!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:d275f66283050795eb0c50d2befeb0a47ea59aecb3a692111d202dc684adfcfd -->
+
+Arraste pelo título e redimensione pelo canto inferior direito. A alça também recebe foco pelo teclado: use as setas para alterar o tamanho e Shift com as setas para passos maiores. Em celulares, restaure primeiro a janela maximizada.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Notas:** o seletor usa a primeira linha como título. Use + para criar e a lixeira para apagar. As alterações são locais e automáticas. Se o navegador recusar a gravação, copie o conteúdo antes de sair.
 <!-- coderabbit-ai-generated:v1 -->
 
