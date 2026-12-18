@@ -78,3 +78,46 @@ test("camera permission errors are visible and allow another attempt", async ({
     panel.getByRole("button", { name: "Ativar câmera" }),
   ).toBeEnabled();
 });
+
+test("a stream granted after shutdown is immediately stopped", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 320;
+    canvas.height = 240;
+    const stream = canvas.captureStream();
+    Object.defineProperty(window, "testCameraStream", { value: stream });
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: () =>
+        new Promise<MediaStream>((resolve) => {
+          Object.defineProperty(window, "grantTestCamera", {
+            value: () => resolve(stream),
+            configurable: true,
+          });
+        }),
+    });
+  });
+  await page.goto("/");
+  await page.getByTitle("Controle por gestos").click();
+  const panel = page.locator("aside.hands");
+  await panel.getByRole("button", { name: "Ativar câmera" }).click();
+  await expect
+    .poll(() => page.evaluate(() => "grantTestCamera" in window))
+    .toBe(true);
+  await panel.getByRole("button", { name: "Desligar" }).click();
+  await page.evaluate(() =>
+    (window as unknown as { grantTestCamera: () => void }).grantTestCamera(),
+  );
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (
+            window as unknown as { testCameraStream: MediaStream }
+          ).testCameraStream.getTracks()[0].readyState,
+      ),
+    )
+    .toBe("ended");
+  await expect(panel.getByText("Desligada")).toBeVisible();
+});
