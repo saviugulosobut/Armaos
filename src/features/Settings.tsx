@@ -5,6 +5,7 @@ import {
   protectedStorageKeys,
   type Pref,
 } from "../services/state";
+import { saveFile } from "../services/device";
 import type { TrackingMetrics } from "../services/camera";
 export type Controls = {
   p: Pref;
@@ -111,20 +112,14 @@ export function Settings(c: Controls) {
   const [recoveryVersion, setRecoveryVersion] = useState(0);
   void recoveryVersion;
   const protectedKeys = protectedStorageKeys();
-  function exportData() {
+  async function exportData() {
     try {
       const blob = new Blob(
         [JSON.stringify(exportProtectedStorage(), null, 2)],
-        {
-          type: "application/json",
-        },
+        { type: "application/json" },
       );
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = "workspace-ar-dados-protegidos.json";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      if (await saveFile(blob, "workspace-ar-dados-protegidos.json"))
+        c.notify("Dados exportados.");
     } catch {
       c.notify("Não foi possível exportar os dados protegidos.");
     }

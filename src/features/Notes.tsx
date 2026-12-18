@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { saveFile } from "../services/device";
 import { legacy } from "../services/legacy";
 import { z } from "zod";
 import { Plus, Trash2, Download, Upload } from "lucide-react";
@@ -44,18 +45,15 @@ export default function Notes({ notify }: { notify: (s: string) => void }) {
     set(model);
     status(save("notas", model, notify));
   }
-  function exportNote() {
+  async function exportNote() {
     try {
-      const url = URL.createObjectURL(
+      const saved = await saveFile(
         new Blob([pages[index]], { type: "text/plain;charset=utf-8" }),
+        `nota-${index + 1}.txt`,
       );
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = `nota-${index + 1}.txt`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      if (saved && mounted.current) notify("Nota exportada.");
     } catch {
-      notify("Não foi possível exportar a nota.");
+      if (mounted.current) notify("Não foi possível exportar a nota.");
     }
   }
   async function importNote(file: File) {

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Workspace AR</string>
+    <string name="title_activity_main">Workspace AR</string>
+    <string name="package_name">com.armaos.workspacear</string>
+    <string name="custom_url_scheme">com.armaos.workspacear</string>
+</resources>

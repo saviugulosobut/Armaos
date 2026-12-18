@@ -1,3 +1,4 @@
+import { saveFile } from "../services/device";
 import FilePreview from "./FilePreview";
 import { useEffect, useState } from "react";
 import {
@@ -49,11 +50,7 @@ export default function Files({
           play(data);
           return;
         }
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(data);
-        a.download = name;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+        if (await saveFile(data, name)) notify("Arquivo exportado: " + name);
       } else {
         await refresh();
         notify(action === "add" ? "Importado: " + name : "Excluído: " + name);
@@ -93,6 +90,7 @@ export default function Files({
         <FilePreview
           key={preview.name}
           file={preview}
+          notify={notify}
           onClose={() => setPreview(undefined)}
         />
       </div>

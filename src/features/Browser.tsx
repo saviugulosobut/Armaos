@@ -1,3 +1,4 @@
+import { isAndroid, openExternal } from "../services/device";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -216,6 +217,14 @@ export default function Browser({
             <a
               title="Abrir em outra aba"
               href={url}
+              onClick={(e) => {
+                if (isAndroid()) {
+                  e.preventDefault();
+                  void openExternal(url).catch(() =>
+                    notify("Não foi possível abrir o navegador externo."),
+                  );
+                }
+              }}
               target="_blank"
               rel="noreferrer"
             >

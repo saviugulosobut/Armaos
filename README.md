@@ -71,7 +71,26 @@ O painel exibe separadamente os quadros da interface, a taxa de análise da câm
 
 <!-- /coderabbit-ai-generated:v1 --> O sino guarda eventos da sessão.
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:3f67bd55ca9f5385b3f06e529d19a12a518ace61db4bbf3ceb20e861a5c5297b -->
+
+## Aplicativo Android
+
+O APK de teste é compatível com Android 7.0 ou superior. A câmera pede permissão ao ser ativada; é necessário um Android System WebView atualizado. O aplicativo inclui os recursos locais do projeto, enquanto sites externos precisam de conexão. O armazenamento do APK é separado daquele do navegador: para transferir notas, exporte e importe os arquivos.
+
+Para compilar, instale Node.js 24, JDK 21 e o Android SDK com a plataforma 36 e as ferramentas de compilação 35. Configure `ANDROID_HOME` e execute:
+
+```sh
+npm ci
+npm run android:apk
+```
+
+O arquivo é gerado em `android/app/build/outputs/apk/debug/app-debug.apk`. É uma versão de teste assinada com uma chave de depuração local, não uma versão de produção para publicação na Play Store. Builds assinados com chaves diferentes não atualizam uma instalação existente; uma versão de produção exige uma chave de assinatura mantida com segurança. A disponibilidade de WebXR depende do dispositivo e do WebView.
+
 ## Câmera e Android
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Use um navegador atualizado com WebAssembly, Worker, Pointer Events e acesso à câmera frontal. Use HTTPS no celular: o IP de desenvolvimento via HTTP não equivale a localhost no aparelho. Se negar a permissão, reative-a nas configurações do site.
 

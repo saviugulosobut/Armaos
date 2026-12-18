@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+import { saveFile } from "../services/device";
 import { csvPreview } from "./csv";
 const Pdf = lazy(() => import("./Pdf"));
 const classify = (f: File) => {
@@ -27,9 +28,11 @@ const classify = (f: File) => {
 export default function FilePreview({
   file,
   onClose,
+  notify,
 }: {
   file: File;
   onClose: () => void;
+  notify: (message: string) => void;
 }) {
   const kind = classify(file);
   const csv = file.name.toLowerCase().endsWith(".csv");
@@ -69,11 +72,18 @@ export default function FilePreview({
     <div className="filePreview">
       <div className="row">
         <strong>{file.name}</strong>
-        {url && (
-          <a href={url} download={file.name}>
-            Baixar
-          </a>
-        )}
+        <button
+          onClick={async () => {
+            try {
+              if (await saveFile(file, file.name))
+                notify("Arquivo exportado: " + file.name);
+            } catch {
+              notify("Não foi possível exportar o arquivo.");
+            }
+          }}
+        >
+          Baixar
+        </button>
         <button onClick={onClose}>Voltar aos arquivos</button>
       </div>
       {kind === "image" && url && (

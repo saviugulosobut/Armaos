@@ -7,10 +7,14 @@
     "build": "tsc && vite build",
     "test": "node --test tests/*.test.ts",
     "test:e2e": "playwright test",
+    "android:sync": "npm run build && cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew --no-daemon --max-workers=2 :app:assembleDebug",
     "preview": "vite preview",
     "postinstall": "node assets.mjs"
   },
   "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1",
     "@tensorflow-models/hand-pose-detection": "^2.0.1",
     "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "@tensorflow/tfjs-converter": "^4.22.0",
@@ -23,6 +27,7 @@
     "zod": "^4"
   },
   "devDependencies": {
+    "@capacitor/cli": "8.7.1",
     "@playwright/test": "^1.66.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
