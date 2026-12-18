@@ -4,8 +4,9 @@ import {
   GlobalWorkerOptions,
   type PDFDocumentProxy,
 } from "pdfjs-dist";
-import workerUrl from "pdfjs-dist/build/pdf.worker.min.mjs?url";
-GlobalWorkerOptions.workerSrc = workerUrl;
+const assetBase = new URL(import.meta.env.BASE_URL + "pdf/", document.baseURI)
+  .href;
+GlobalWorkerOptions.workerSrc = assetBase + "worker.mjs";
 export default function Pdf({ file }: { file: File }) {
   const [doc, set] = useState<PDFDocumentProxy>(),
     [page, go] = useState(1),
@@ -20,7 +21,14 @@ export default function Pdf({ file }: { file: File }) {
       .arrayBuffer()
       .then((data) => {
         if (stopped) return;
-        loading = getDocument({ data, enableXfa: false });
+        loading = getDocument({
+          data,
+          enableXfa: false,
+          wasmUrl: assetBase + "wasm/",
+          cMapUrl: assetBase + "cmaps/",
+          cMapPacked: true,
+          standardFontDataUrl: assetBase + "standard_fonts/",
+        });
         return loading.promise.then((pdf) => {
           if (!stopped) set(pdf);
         });

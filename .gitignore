@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/wasm/
+public/pdf/
 .env*
 *.log
 .DS_Store
