@@ -32,7 +32,13 @@ Modelos distribuídos em public/detector e public/landmark: Google MediaPipe [de
 - services/state usa Zod, prefixo ar:1: no localStorage e padrões por preferência. Dados que não puderem ser lidos são protegidos contra sobrescrita; em Ajustes é possível exportar os valores originais ou descartá-los explicitamente. Após o descarte, alterações futuras voltam a ser salvas. A lista de janelas rejeita IDs duplicados ou desconhecidos. Salvamento de geometria após 180 ms ou pagehide. Ao mudar a versão, valide a anterior antes de converter. Notes lê a chave simples nota como alternativa inicial a notas, que inclui páginas e índice. Não há esquema conhecido do HTML anterior.
 
 <!-- /coderabbit-ai-generated:v1 -->
-- services/files abre IndexedDB workspace-ar na versão 1. Cria o store files no upgrade inicial, usa o nome como chave e add para evitar sobrescrita. Downloads e mídia usam URLs temporários. O reprodutor depende dos codecs locais.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:726bcde511478075fdd2d001ffa32ece0780a1ee4c74d3808d5a1593a9131947 -->
+
+- services/files abre IndexedDB workspace-ar na versão 1. Cria o store files no upgrade inicial, usa o nome como chave e add para evitar sobrescrita. Renomear usa uma transação de leitura e escrita: a nova chave é criada antes de a antiga ser removida e uma colisão reverte a operação. Downloads e mídia usam URLs temporários. O reprodutor depende dos codecs locais.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - Browser mantém histórico em memória por janela. O iframe permite formulários e scripts em origem isolada. O botão externo usa noreferrer. Fechar encerra o histórico; o conteúdo dos sites e a mídia em reprodução não são restaurados no reload.
 - Settings aplica preferências ao desktop e ao rastreador. Performance só mede FPS enquanto visível.
 

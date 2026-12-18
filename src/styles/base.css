@@ -194,9 +194,17 @@ header button svg {
   position: absolute;
   bottom: 0;
   right: 0;
+  width: 36px;
+  height: 36px;
+  cursor: nwse-resize;
+}
+.resize::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
   width: 26px;
   height: 26px;
-  cursor: nwse-resize;
   background: repeating-linear-gradient(
     -45deg,
     transparent 0 4px,
@@ -204,6 +212,7 @@ header button svg {
   );
   opacity: 0.55;
   clip-path: polygon(100% 20%, 100% 100%, 20% 100%);
+  pointer-events: none;
 }
 .body {
   flex: 1;
@@ -290,6 +299,16 @@ output {
 }
 .noteTools select {
   flex: 1;
+}
+.file-rename {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.file-rename input {
+  flex: 1 1 120px;
 }
 @media (max-width: 400px) {
   .pad {

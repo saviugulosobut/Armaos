@@ -32,3 +32,32 @@ export async function file(
     db.close();
   }
 }
+
+export async function renameFile(oldName: string, newName: string) {
+  if (!newName || newName.length > 255 || /[\\/\u0000-\u001f]/.test(newName))
+    throw new Error("Nome inválido");
+  if (oldName === newName) return;
+  const db = await database();
+  try {
+    const tx = db.transaction("files", "readwrite");
+    try {
+      const existing = await tx.store.get(oldName);
+      if (!(existing instanceof File)) {
+        tx.abort();
+        throw new Error("Arquivo não encontrado");
+      }
+      const renamed = new File([existing], newName, {
+        type: existing.type,
+        lastModified: existing.lastModified,
+      });
+      await tx.store.add(renamed, newName);
+      await tx.store.delete(oldName);
+      await tx.done;
+    } catch (error) {
+      await tx.done.catch(() => {});
+      throw error;
+    }
+  } finally {
+    db.close();
+  }
+}

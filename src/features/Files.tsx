@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
-import { Upload, Trash2, Download, File as Doc, Play } from "lucide-react";
-import { file, files } from "../services/files";
+import {
+  Upload,
+  Trash2,
+  Download,
+  File as Doc,
+  Play,
+  Pencil,
+} from "lucide-react";
+import { file, files, renameFile } from "../services/files";
 export default function Files({
   notify,
   play,
@@ -9,6 +16,9 @@ export default function Files({
   play: (f: File) => void;
 }) {
   const [names, set] = useState<string[]>([]);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [newName, setNewName] = useState("");
+  const [renaming, setRenaming] = useState(false);
   const refresh = () =>
     files()
       .then(set)
@@ -46,6 +56,27 @@ export default function Files({
       );
     }
   }
+  async function rename() {
+    if (editing === null || renaming) return;
+    const name = newName.trim();
+    setRenaming(true);
+    try {
+      await renameFile(editing, name);
+      setEditing(null);
+      await refresh();
+      notify("Arquivo renomeado: " + name);
+    } catch (error) {
+      notify(
+        error instanceof DOMException && error.name === "ConstraintError"
+          ? "Nome já existe: " + name
+          : error instanceof Error && error.message === "Nome inválido"
+            ? "Use um nome válido de até 255 caracteres, sem barras."
+            : "Não foi possível renomear o arquivo.",
+      );
+    } finally {
+      setRenaming(false);
+    }
+  }
   return (
     <div className="pad">
       <label className="primary">
@@ -65,18 +96,64 @@ export default function Files({
       {names.map((name) => (
         <div className="row" key={name}>
           <Doc />
-          <strong>{name}</strong>
-          {/\.(mp3|wav|ogg|webm|mp4|m4a|mov)$/i.test(name) && (
-            <button title="Reproduzir" onClick={() => operate(name, "play")}>
-              <Play />
+          {editing === name ? (
+            <form
+              className="file-rename"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void rename();
+              }}
+            >
+              <input
+                autoFocus
+                aria-label="Novo nome do arquivo"
+                value={newName}
+                maxLength={255}
+                onChange={(event) => setNewName(event.target.value)}
+              />
+              <button disabled={renaming} type="submit">
+                Salvar
+              </button>
+              <button
+                disabled={renaming}
+                type="button"
+                onClick={() => setEditing(null)}
+              >
+                Cancelar
+              </button>
+            </form>
+          ) : (
+            <strong>{name}</strong>
+          )}
+          {editing !== name && (
+            <button
+              title="Renomear"
+              onClick={() => {
+                setNewName(name);
+                setEditing(name);
+              }}
+            >
+              <Pencil />
             </button>
           )}
-          <button title="Baixar" onClick={() => operate(name, "read")}>
-            <Download />
-          </button>
-          <button title="Excluir" onClick={() => operate(name, "delete")}>
-            <Trash2 />
-          </button>
+          {editing !== name && (
+            <>
+              {/\.(mp3|wav|ogg|webm|mp4|m4a|mov)$/i.test(name) && (
+                <button
+                  title="Reproduzir"
+                  onClick={() => operate(name, "play")}
+                >
+                  <Play />
+                </button>
+              )}
+              <button title="Baixar" onClick={() => operate(name, "read")}>
+                <Download />
+              </button>
+              <button title="Excluir" onClick={() => operate(name, "delete")}>
+                <Trash2 />
+              </button>
+            </>
+          )}
         </div>
       ))}
     </div>

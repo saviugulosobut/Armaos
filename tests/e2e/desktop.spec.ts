@@ -34,12 +34,32 @@ test("windows, notes and imported files survive a reload", async ({ page }) => {
 
   await page.locator('footer [title="Arquivos"]').click();
   const files = page.getByRole("region", { name: "Arquivos" });
-  await files.locator('input[type="file"]').setInputFiles({
-    name: "documento.txt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("conteúdo"),
-  });
+  await files.locator('input[type="file"]').setInputFiles([
+    {
+      name: "documento.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("conteúdo"),
+    },
+    {
+      name: "existente.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("outro"),
+    },
+  ]);
   await expect(files.getByText("documento.txt")).toBeVisible();
+  await expect(files.getByText("existente.txt")).toBeVisible();
+  const row = files.locator(".row").filter({ hasText: "documento.txt" });
+  await row.getByTitle("Renomear").click();
+  const editor = files
+    .locator(".row")
+    .filter({ has: page.getByLabel("Novo nome do arquivo") });
+  await editor.getByLabel("Novo nome do arquivo").fill("existente.txt");
+  await editor.getByRole("button", { name: "Salvar" }).click();
+  await expect(page.getByText("Nome já existe: existente.txt")).toBeVisible();
+  await expect(editor.getByLabel("Novo nome do arquivo")).toBeVisible();
+  await editor.getByLabel("Novo nome do arquivo").fill("renomeado.txt");
+  await editor.getByRole("button", { name: "Salvar" }).click();
+  await expect(files.getByText("renomeado.txt")).toBeVisible();
   await page.waitForTimeout(250); // The session is persisted after the drag debounce.
   await page.reload();
   await expect(
@@ -48,14 +68,16 @@ test("windows, notes and imported files survive a reload", async ({ page }) => {
       .getByRole("textbox", { name: "Nota" }),
   ).toHaveValue("Nota persistente");
   await expect(
-    page.getByRole("region", { name: "Arquivos" }).getByText("documento.txt"),
+    page.getByRole("region", { name: "Arquivos" }).getByText("renomeado.txt"),
   ).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page
     .getByRole("region", { name: "Arquivos" })
+    .locator(".row")
+    .filter({ hasText: "renomeado.txt" })
     .getByTitle("Excluir")
     .click();
-  await expect(page.getByText("documento.txt", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("renomeado.txt", { exact: true })).toHaveCount(0);
 });
 
 test("invalid stored values remain intact until the user discards them", async ({

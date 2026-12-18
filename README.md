@@ -29,7 +29,13 @@ O build verifica os tipos e gera **dist/**. Publique o conteúdo completo dessa 
 
 - Clique em um atalho ou abra a grade de aplicativos. Na barra inferior, o aplicativo ativo minimiza ao clicar; um minimizado volta à frente. Use Janelas para listar e fechar. Arraste pelo título e redimensione pelo canto inferior direito. Em celulares, restaure primeiro a janela maximizada.
 - **Notas:** o seletor usa a primeira linha como título. Use + para criar e a lixeira para apagar. As alterações são locais e automáticas. Se o navegador recusar a gravação, copie o conteúdo antes de sair.
-- **Arquivos:** importe documentos do aparelho, baixe cópias ou exclua os itens locais. Nomes iguais são recusados. A exclusão não altera o original do aparelho. Abra mídias compatíveis na lista ou no reprodutor.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8c0fbfb580facffae4290bff68f2c57cae263bbc323024a8e5c7827d2ec830a7 -->
+
+- **Arquivos:** importe documentos do aparelho, renomeie itens locais, baixe cópias ou exclua-os. Nomes iguais são recusados, preservando os dois arquivos. A exclusão ou renomeação local não altera o original do aparelho. Abra mídias compatíveis na lista ou no reprodutor.
+
+<!-- /coderabbit-ai-generated:v1 -->
 - **Navegador:** digite um URL externo. Voltar e avançar percorrem os endereços enviados pela barra. Sites que exigem cookies, permissões, scripts privilegiados ou bloqueiam iframe podem não funcionar. Use o botão de nova aba. O app não inspeciona a navegação interna de outros sites.
 - **Ajustes e Desempenho:** troque o tema, paisagem e qualidade. Para aparelhos modestos, comece em Econômico. O painel mede quadros da interface, não inferências por segundo. O sino guarda eventos da sessão.
 
